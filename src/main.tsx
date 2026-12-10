@@ -1,3 +1,4 @@
+import {validPlannedWorkoutSlot,type PlannedWorkoutSlot} from './plannedWorkoutSlot';
 import './v28-premium.css';
 import './v27-stats.css';
 import {exerciseDisplayName} from './exerciseDisplayName';
@@ -168,7 +169,7 @@ type TrainingProgram = {
   archived: boolean; createdAt: string; updatedAt: string;
 };
 type PlannedWorkout = {
-  id: string; date: string; templateId: string; programId: string | null;
+  id: string; date: string; slot?: PlannedWorkoutSlot; templateId: string; programId: string | null;
   status: 'planned' | 'cancelled' | 'completed' | 'partial' | 'abandoned'; createdAt: string; updatedAt: string;
 };
 const MAX_PLANNING_RECORDS = 1000;
@@ -210,7 +211,7 @@ function validPlanned(x: unknown): x is PlannedWorkout {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return false;
   const p = x as PlannedWorkout;
   return typeof p.id === 'string' && p.id.length > 0 && p.id.length <= 128 &&
-    validIsoDate(p.date) && typeof p.templateId === 'string' && !!p.templateId && p.templateId.length <= 128 &&
+    validIsoDate(p.date) && validPlannedWorkoutSlot(p.slot) && typeof p.templateId === 'string' && !!p.templateId && p.templateId.length <= 128 &&
     (p.programId === null || (typeof p.programId === 'string' && p.programId.length > 0 && p.programId.length <= 128)) &&
     (['planned','cancelled','completed','partial','abandoned'].includes(p.status)) && validDate(p.createdAt) && validDate(p.updatedAt);
 }
